@@ -7,8 +7,8 @@ use std::fs::File;
 use std::path::Path;
 use std::process::ExitCode;
 
-use symphonia::core::formats::FormatOptions;
 use symphonia::core::formats::probe::Hint;
+use symphonia::core::formats::FormatOptions;
 use symphonia::core::io::MediaSourceStream;
 use symphonia::core::meta::MetadataOptions;
 
@@ -49,7 +49,10 @@ fn main() -> ExitCode {
         };
         let stream = MediaSourceStream::new(Box::new(file), Default::default());
         let mut hint = Hint::new();
-        if let Some(extension) = Path::new(&path).extension().and_then(|value| value.to_str()) {
+        if let Some(extension) = Path::new(&path)
+            .extension()
+            .and_then(|value| value.to_str())
+        {
             hint.with_extension(extension);
         }
         match symphonia::default::get_probe().probe(
