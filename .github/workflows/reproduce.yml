@@ -77,9 +77,7 @@ jobs:
           ffprobe -version | head -n 1
 
       - name: Build with Symphonia main
-        run: |
-          cp main/Cargo.lock Cargo.main.lock
-          cargo build --release --locked --manifest-path main/Cargo.toml
+        run: cargo build --release --locked --manifest-path main/Cargo.toml
 
       - name: "Control: the base files open"
         run: ./main/target/release/repro-main fixtures/base.webm fixtures/base.mkv

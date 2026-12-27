@@ -30,8 +30,8 @@ MASTER_IDS = {
     0x7373,      # Tag
     0x63C0,      # Targets
     0x67C8,      # SimpleTag
-    0x6240,      # ContentEncodings
-    0x6D80,      # ContentEncoding
+    0x6D80,      # ContentEncodings
+    0x6240,      # ContentEncoding
     0x55B0,      # Colour
 }
 

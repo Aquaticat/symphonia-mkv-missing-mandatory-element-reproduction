@@ -1,4 +1,4 @@
-# Symphonia 0.6.1 refuses a whole file missing an element no player needs
+# Symphonia 0.6.1 refuses a whole Matroska or WebM file when one mandatory element is missing
 
 This repository supports a report to [pdeljanov/Symphonia](https://github.com/pdeljanov/Symphonia).
 
