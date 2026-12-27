@@ -30,7 +30,7 @@ jobs:
       - name: Build with Symphonia 0.6.1
         run: cargo build --release --locked
 
-      - name: Control: the base files open
+      - name: "Control: the base files open"
         run: ./target/release/repro fixtures/base.webm fixtures/base.mkv
 
       - name: ffprobe reads the same files
@@ -40,7 +40,7 @@ jobs:
             ffprobe -v error -show_entries format=format_name,duration -of default=nw=1 "$file"
           done
 
-      - name: Expected: the file opens
+      - name: "Expected: the file opens"
         run: |
           ./target/release/repro \
             fixtures/missing-muxing-app.webm \
@@ -81,7 +81,7 @@ jobs:
           cp main/Cargo.lock Cargo.main.lock
           cargo build --release --locked --manifest-path main/Cargo.toml
 
-      - name: Control: the base files open
+      - name: "Control: the base files open"
         run: ./main/target/release/repro-main fixtures/base.webm fixtures/base.mkv
 
       - name: ffprobe reads the same files
@@ -91,7 +91,7 @@ jobs:
             ffprobe -v error -show_entries format=format_name,duration -of default=nw=1 "$file"
           done
 
-      - name: Expected: the file opens against Symphonia main
+      - name: "Expected: the file opens against Symphonia main"
         run: |
           ./main/target/release/repro-main \
             fixtures/missing-muxing-app.webm \
