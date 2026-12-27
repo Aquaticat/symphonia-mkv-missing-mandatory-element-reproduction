@@ -1,0 +1,110 @@
+# A red job means the fault reproduced: only the step whose name starts with "Expected" fails.
+name: reproduce
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  symphonia-0-6-1:
+    runs-on: ubuntu-24.04
+    env:
+      RUSTUP_TOOLCHAIN: 1.85.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install 1.85.0 --profile minimal
+
+      - name: Install ffprobe
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --yes --no-install-recommends ffmpeg
+          ffprobe -version | head -n 1
+
+      - name: Build with Symphonia 0.6.1
+        run: cargo build --release --locked
+
+      - name: Control: the base files open
+        run: ./target/release/repro fixtures/base.webm fixtures/base.mkv
+
+      - name: ffprobe reads the same files
+        run: |
+          for file in fixtures/*.webm fixtures/*.mkv; do
+            printf '%s\n' "$file"
+            ffprobe -v error -show_entries format=format_name,duration -of default=nw=1 "$file"
+          done
+
+      - name: Expected: the file opens
+        run: |
+          ./target/release/repro \
+            fixtures/missing-muxing-app.webm \
+            fixtures/missing-writing-app.webm \
+            fixtures/missing-track-uid.mkv \
+            fixtures/missing-seek-id.mkv \
+            fixtures/missing-seek-position.mkv \
+            fixtures/missing-cue-time.mkv \
+            fixtures/missing-cue-track-positions.mkv \
+            fixtures/missing-cue-track.mkv \
+            fixtures/missing-cue-cluster-position.mkv \
+            fixtures/missing-tag-name.mkv \
+            fixtures/missing-file-uid.mkv \
+            fixtures/missing-chapter-uid.mkv \
+            fixtures/missing-chapter-time-start.mkv \
+            fixtures/missing-chap-string.mkv
+
+  symphonia-main:
+    runs-on: ubuntu-24.04
+    env:
+      RUSTUP_TOOLCHAIN: 1.85.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install 1.85.0 --profile minimal
+
+      - name: Install ffprobe
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --yes --no-install-recommends ffmpeg
+          ffprobe -version | head -n 1
+
+      - name: Build with Symphonia main
+        run: |
+          cp main/Cargo.lock Cargo.main.lock
+          cargo build --release --locked --manifest-path main/Cargo.toml
+
+      - name: Control: the base files open
+        run: ./main/target/release/repro-main fixtures/base.webm fixtures/base.mkv
+
+      - name: ffprobe reads the same files
+        run: |
+          for file in fixtures/*.webm fixtures/*.mkv; do
+            printf '%s\n' "$file"
+            ffprobe -v error -show_entries format=format_name,duration -of default=nw=1 "$file"
+          done
+
+      - name: Expected: the file opens against Symphonia main
+        run: |
+          ./main/target/release/repro-main \
+            fixtures/missing-muxing-app.webm \
+            fixtures/missing-writing-app.webm \
+            fixtures/missing-track-uid.mkv \
+            fixtures/missing-seek-id.mkv \
+            fixtures/missing-seek-position.mkv \
+            fixtures/missing-cue-time.mkv \
+            fixtures/missing-cue-track-positions.mkv \
+            fixtures/missing-cue-track.mkv \
+            fixtures/missing-cue-cluster-position.mkv \
+            fixtures/missing-tag-name.mkv \
+            fixtures/missing-file-uid.mkv \
+            fixtures/missing-chapter-uid.mkv \
+            fixtures/missing-chapter-time-start.mkv \
+            fixtures/missing-chap-string.mkv

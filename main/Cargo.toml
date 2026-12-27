@@ -1,0 +1,11 @@
+[package]
+name = "symphonia-mkv-missing-element-repro-main"
+version = "0.0.0"
+edition = "2021"
+
+[[bin]]
+name = "repro-main"
+path = "src/main.rs"
+
+[dependencies]
+symphonia = { git = "https://github.com/pdeljanov/Symphonia", rev = "a0fded45fa47152393f544ce1a65fa56c9b3a46a", default-features = false, features = ["mkv"] }
